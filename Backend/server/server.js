@@ -1,9 +1,8 @@
-import dotenv from "dotenv";
+import "./env.js";
 import express from "express";
 import cors from "cors";
+import { authHandler } from "./auth.js";
 import roastRouter from "./routes/roast.js";
-
-dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -14,6 +13,7 @@ const allowedOrigins = new Set([
 ]);
 
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
 app.use(
   cors({
     origin(origin, callback) {
@@ -23,8 +23,10 @@ app.use(
       }
       callback(null, false);
     },
+    credentials: true,
   }),
 );
+app.use("/api/auth/*", authHandler);
 app.use(express.json({ limit: "32kb" }));
 app.use("/api", roastRouter);
 
