@@ -10,5 +10,3 @@ create table if not exists public.roasts (
 
 create index if not exists roasts_user_id_created_at_idx
   on public.roasts (user_id, created_at desc);
-
-alter table public.roasts enable row level security;

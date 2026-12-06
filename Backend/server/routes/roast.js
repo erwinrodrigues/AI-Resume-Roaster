@@ -4,7 +4,7 @@ import multer from "multer";
 import Anthropic from "@anthropic-ai/sdk";
 import { PDFParse } from "pdf-parse";
 import { requireAuth } from "../auth.js";
-import { getSupabase } from "../supabase.js";
+import { insertRoast, listRoastsForUser, pool } from "../db.js";
 
 const router = Router();
 
@@ -86,25 +86,17 @@ function parseRoast(text) {
 }
 
 router.get("/history", requireAuth, async (req, res) => {
-  const supabase = getSupabase();
-  if (!supabase) {
-    console.error("Supabase is not configured.");
-    return res.status(500).json({ error: "Failed to load roast history." });
+  if (!pool) {
+    return res.json({ history: [] });
   }
 
-  const { data, error } = await supabase
-    .from("roasts")
-    .select("id, filename, roast, suggestions, created_at")
-    .eq("user_id", req.user.id)
-    .order("created_at", { ascending: false })
-    .limit(20);
-
-  if (error) {
+  try {
+    const history = await listRoastsForUser(req.user.id);
+    return res.json({ history });
+  } catch (error) {
     console.error(error);
     return res.status(500).json({ error: "Failed to load roast history." });
   }
-
-  return res.json({ history: data });
 });
 
 router.post("/roast", roastLimiter, requireAuth, uploadResume, async (req, res) => {
@@ -139,12 +131,6 @@ router.post("/roast", roastLimiter, requireAuth, uploadResume, async (req, res) 
     return res.status(500).json({ error: "Failed to generate a roast." });
   }
 
-  const supabase = getSupabase();
-  if (!supabase) {
-    console.error("Supabase is not configured.");
-    return res.status(500).json({ error: "Failed to generate a roast." });
-  }
-
   try {
     const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const response = await client.messages.create({
@@ -170,17 +156,17 @@ router.post("/roast", roastLimiter, requireAuth, uploadResume, async (req, res) 
     }
 
     const roast = parseRoast(block.text);
-    const { error } = await supabase.from("roasts").insert({
-      user_id: req.user.id,
-      user_email: req.user.email ?? null,
-      filename,
-      roast: roast.roast,
-      suggestions: roast.suggestions,
-    });
 
-    if (error) {
+    try {
+      await insertRoast({
+        userId: req.user.id,
+        userEmail: req.user.email ?? null,
+        filename,
+        roast: roast.roast,
+        suggestions: roast.suggestions,
+      });
+    } catch (error) {
       console.error(error);
-      return res.status(500).json({ error: "Failed to generate a roast." });
     }
 
     return res.json(roast);

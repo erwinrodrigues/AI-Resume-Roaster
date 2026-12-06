@@ -2,6 +2,7 @@ import "./env.js";
 import express from "express";
 import cors from "cors";
 import { authHandler } from "./auth.js";
+import { ensureRoastsTable } from "./db.js";
 import roastRouter from "./routes/roast.js";
 
 const app = express();
@@ -41,6 +42,12 @@ app.use((error, req, res, next) => {
   return res.status(500).json({ error: "Failed to generate a roast." });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server listening on http://localhost:${PORT}`);
-});
+ensureRoastsTable()
+  .catch((error) => {
+    console.error(error);
+  })
+  .finally(() => {
+    app.listen(PORT, () => {
+      console.log(`Server listening on http://localhost:${PORT}`);
+    });
+  });
