@@ -10,6 +10,7 @@ const PORT = process.env.PORT || 3001;
 const allowedOrigins = new Set([
   "http://localhost:5173",
   "http://127.0.0.1:5173",
+  "https://frontend-eta-amber-39.vercel.app",
 ]);
 
 app.disable("x-powered-by");
