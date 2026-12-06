@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --color-accent: #ff5c39;
+  --color-accent-dark: #e34624;
+  --color-night: #152238;
+  --color-panel: #1c2e48;
+  --color-field: #101c30;
+  --animate-fade-in: fade-in 0.5s ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body {
+  margin: 0;
+  background: #152238;
+}
