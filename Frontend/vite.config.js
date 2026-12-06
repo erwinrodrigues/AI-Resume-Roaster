@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": {
-        target: "ai-resume-roaster-production-17f1ff18.up.railway.app",
+        target: "https://ai-resume-roaster-production-17f1ff18.up.railway.app",
         changeOrigin: true,
       },
     },
